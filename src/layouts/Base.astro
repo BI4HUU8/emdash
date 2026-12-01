@@ -284,6 +284,7 @@ const wordmarkLength = [...siteTitle].length;
 		<EmDashBodyEnd page={pageCtx} />
 
 		<script>
+			import { mountShopCartPage } from "../utils/shop-cart-page";
 			import { addShopCartLine, readShopCart, subscribeToShopCart } from "../utils/shop-cart";
 
 			const cartCounts = document.querySelectorAll<HTMLElement>("[data-cart-count]");
@@ -297,6 +298,7 @@ const wordmarkLength = [...siteTitle].length;
 
 			updateCartCount();
 			subscribeToShopCart(updateCartCount);
+			mountShopCartPage();
 
 			document.addEventListener("click", (event) => {
 				if (!(event.target instanceof Element)) return;
