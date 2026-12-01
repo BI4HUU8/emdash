@@ -11,6 +11,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "export": "astro build",
+    "export:shop": "node scripts/export-static.mjs",
     "preview": "astro preview",
     "start": "node ./dist/server/entry.mjs",
     "typecheck": "astro check"

@@ -4,6 +4,14 @@ A conversion-focused landing page template built with [EmDash](https://github.co
 
 ![Marketing template homepage](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/marketing/latest/homepage-light-desktop.jpg)
 
+
+Додав команду. 
+
+   npm run export:shop   
+   
+Вона створює в dist/shop-export окрему вітрину.
+
+
 ## What's Included
 
 - Hero section with CTAs
@@ -59,6 +67,10 @@ Create products and product categories in **Content → Products** and **Content
 The cart sends checkout requests to the configured order API. Payment, notifications, and order handling are provided by that external service.
 
 Configure the checkout endpoint in **Admin → Plugins → Site shop → Settings → Order API URL**. It defaults to `https://crm-public.be4huu.workers.dev/api/public/order`. Because this site exports static pages, changing the setting requires rebuilding and redeploying the site.
+
+### Store-only static export
+
+Run `npm run export:shop` to create `dist/shop-export` with the shop, product and category pages, cart, and a root redirect to `/shop/`. The export includes only assets referenced by those pages and omits the EmDash admin bundle. Product images are copied from local storage; order submission still uses the configured order API. The command removes the full Astro build output afterward, leaving only the deployable shop export in `dist`.
 
 ## Want Cloudflare Instead?
 
