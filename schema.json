@@ -1,0 +1,238 @@
+{
+  "collections": [
+    {
+      "slug": "pages",
+      "label": "Pages",
+      "labelSingular": "Page",
+      "supports": [
+        "drafts",
+        "revisions",
+        "preview",
+        "seo"
+      ],
+      "hidden": false,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "blocks",
+          "required": false,
+          "unique": false,
+          "validation": {
+            "allowedTypes": [
+              "marketing_hero",
+              "marketing_features",
+              "marketing_testimonials",
+              "marketing_pricing",
+              "marketing_faq",
+              "marketing_logos",
+              "marketing_split",
+              "marketing_stats",
+              "marketing_cta",
+              "marketing_contact",
+              "marketing_text",
+              "shop_products",
+              "shop_categories",
+              "shop_featured",
+              "shop_benefits",
+              "shop_promo"
+            ],
+            "retiredTypes": [],
+            "minItems": 0,
+            "maxItems": 20
+          }
+        }
+      ]
+    },
+    {
+      "slug": "product_categories",
+      "label": "Product categories",
+      "labelSingular": "Product category",
+      "icon": "squares-four",
+      "supports": [
+        "drafts",
+        "preview"
+      ],
+      "hidden": false,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Category name",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "description",
+          "label": "Description",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "image",
+          "label": "Category image",
+          "type": "image",
+          "required": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "slug": "products",
+      "label": "Products",
+      "labelSingular": "Product",
+      "icon": "shopping-cart",
+      "supports": [
+        "drafts",
+        "revisions",
+        "preview",
+        "seo"
+      ],
+      "hidden": false,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Product name",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "sku",
+          "label": "SKU",
+          "type": "string",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "price_uah",
+          "label": "Price (UAH)",
+          "type": "number",
+          "required": true,
+          "unique": false,
+          "validation": {
+            "min": 0.01
+          }
+        },
+        {
+          "slug": "compare_at_uah",
+          "label": "Old price (UAH, optional)",
+          "type": "number",
+          "required": false,
+          "unique": false,
+          "validation": {
+            "min": 0
+          }
+        },
+        {
+          "slug": "description",
+          "label": "Description",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "image",
+          "label": "Product image",
+          "type": "image",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "category_slug",
+          "label": "Category slug",
+          "type": "string",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "active",
+          "label": "Show in shop",
+          "type": "boolean",
+          "required": false,
+          "unique": false,
+          "defaultValue": true
+        },
+        {
+          "slug": "in_stock",
+          "label": "In stock",
+          "type": "boolean",
+          "required": false,
+          "unique": false,
+          "defaultValue": true
+        }
+      ]
+    },
+    {
+      "slug": "shop_orders",
+      "label": "Shop orders",
+      "labelSingular": "Shop order",
+      "icon": "receipt",
+      "supports": [
+        "drafts"
+      ],
+      "hidden": false,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Order",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "customer_name",
+          "label": "Customer name",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "customer_email",
+          "label": "Customer email",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "customer_phone",
+          "label": "Customer phone",
+          "type": "string",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "items",
+          "label": "Order items",
+          "type": "json",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "total_uah",
+          "label": "Total (UAH)",
+          "type": "number",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "order_status",
+          "label": "Order status",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "defaultValue": "new"
+        }
+      ]
+    }
+  ],
+  "version": "1b6ccdbbabcaf37e"
+}

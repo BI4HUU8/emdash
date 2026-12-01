@@ -1,0 +1,162 @@
+---
+import { Image } from "emdash/ui";
+import type { ContentEntry } from "emdash";
+import type { Product } from "../../emdash-env";
+import { formatUah, isEnabled, toMinorUnits } from "../utils/shop";
+import { toParagraphs } from "../utils/text";
+
+interface Props {
+	product: ContentEntry<Product>;
+}
+
+const { product } = Astro.props;
+const { title, description, image, price_uah, compare_at_uah, sku, in_stock } = product.data;
+const paragraphs = toParagraphs(description);
+const priceMinor = toMinorUnits(price_uah);
+const available = isEnabled(in_stock) && priceMinor !== null;
+---
+
+<section class="section product-detail">
+	<div class="container">
+		<a class="product-detail__back" href="/shop">← All products</a>
+		<div class="product-detail__grid">
+			<div class="product-detail__media">
+				{image ? (
+					<Image image={image} alt={image.alt || title} sizes="(max-width: 800px) 100vw, 55vw" />
+				) : (
+					<span class="product-detail__placeholder" aria-hidden="true">Product image</span>
+				)}
+			</div>
+			<div class="product-detail__copy">
+				{sku && <p class="eyebrow">SKU {sku}</p>}
+				<h1 class="display product-detail__title">{title}</h1>
+				<div class="product-detail__prices">
+					<p class="product-detail__price">{formatUah(price_uah)}</p>
+					{typeof compare_at_uah === "number" && compare_at_uah > price_uah && (
+						<del class="product-detail__old-price">{formatUah(compare_at_uah)}</del>
+					)}
+				</div>
+				{paragraphs.map((paragraph) => <p class="product-detail__description">{paragraph}</p>)}
+				{available ? (
+					<button
+						class="btn product-detail__add"
+						type="button"
+						data-add-to-cart
+						data-product-slug={product.id}
+						data-product-title={title}
+						data-product-price-minor={priceMinor}
+					>
+						Add to cart
+					</button>
+				) : (
+					<p class="product-detail__unavailable">Currently unavailable</p>
+				)}
+				<p class="product-detail__payment-note">
+					Online payment and email notifications are not configured. Order requests are saved in the admin for manual follow-up.
+				</p>
+				{Astro.locals.user && (
+					<a class="product-detail__edit" href={`/_emdash/admin/content/products/${product.data.id}`}>
+						Edit product
+					</a>
+				)}
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.product-detail__back {
+		display: inline-flex;
+		margin-block-end: 28px;
+		color: var(--color-muted);
+		font-size: 14px;
+	}
+
+	.product-detail__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		gap: clamp(32px, 7vw, 104px);
+		align-items: start;
+	}
+
+	.product-detail__media {
+		display: grid;
+		min-height: 360px;
+		aspect-ratio: 4 / 5;
+		overflow: hidden;
+		border-radius: var(--radius-media);
+		background: var(--color-sunken);
+	}
+
+	.product-detail__media :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.product-detail__placeholder {
+		display: grid;
+		place-items: center;
+		color: var(--color-muted);
+	}
+
+	.product-detail__title {
+		margin-block-start: 14px;
+		font-size: clamp(36px, 5vw, 68px);
+	}
+
+	.product-detail__prices {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		margin-block-start: 20px;
+	}
+
+	.product-detail__price {
+		font-size: 22px;
+		font-weight: 600;
+	}
+
+	.product-detail__old-price {
+		color: var(--color-muted);
+	}
+
+	.product-detail__description {
+		margin-block-start: 18px;
+		color: var(--color-text-secondary);
+		font-size: 16px;
+	}
+
+	.product-detail__add {
+		margin-block-start: 28px;
+	}
+
+	.product-detail__unavailable {
+		margin-block-start: 28px;
+		color: var(--color-muted);
+	}
+
+	.product-detail__payment-note {
+		margin-block-start: 18px;
+		color: var(--color-muted);
+		font-size: 13px;
+	}
+
+	.product-detail__edit {
+		display: inline-block;
+		margin-block-start: 18px;
+		font-size: 13px;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	@media (max-width: 800px) {
+		.product-detail__grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.product-detail__media {
+			min-height: 0;
+		}
+	}
+</style>

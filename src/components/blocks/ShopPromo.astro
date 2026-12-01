@@ -1,0 +1,75 @@
+---
+import { sanitizeHref } from "emdash";
+import { Image, type BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+import { toParagraphs } from "../../utils/text";
+
+type PromoBlock = Extract<PageContentBlock, { _type: "shop_promo" }>;
+type Props = BlockComponentProps<PromoBlock>;
+
+const { value } = Astro.props;
+const paragraphs = toParagraphs(value.body);
+const buttonUrl = value.button_url ? sanitizeHref(value.button_url) : undefined;
+---
+
+<section id={value.anchor_id || undefined} class="sheet sheet--night sheet-section shop-promo">
+	{value.image && (
+		<div class="shop-promo__background">
+			<Image image={value.image} alt="" sizes="100vw" />
+		</div>
+	)}
+	<div class="container sheet-body shop-promo__content">
+		<div class="shop-promo__copy">
+			{value.eyebrow && <p class="eyebrow">{value.eyebrow}</p>}
+			<h2 class="section-headline">{value.headline}</h2>
+			{paragraphs.map((paragraph) => <p class="shop-promo__body">{paragraph}</p>)}
+			{value.button_label && buttonUrl && (
+				<a class="btn btn-light" href={buttonUrl}>{value.button_label}</a>
+			)}
+		</div>
+	</div>
+</section>
+
+<style>
+	.shop-promo {
+		position: relative;
+		isolation: isolate;
+	}
+
+	.shop-promo__background {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+	}
+
+	.shop-promo__background::after {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, rgb(0 0 0 / 0.68), rgb(0 0 0 / 0.18));
+		content: "";
+	}
+
+	.shop-promo__background :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.shop-promo__copy {
+		max-width: 680px;
+	}
+
+	.shop-promo__copy .section-headline {
+		margin-block-start: 16px;
+	}
+
+	.shop-promo__body {
+		margin-block-start: 20px;
+		color: var(--color-on-night-muted);
+		font-size: 17px;
+	}
+
+	.shop-promo__copy .btn {
+		margin-block-start: 28px;
+	}
+</style>

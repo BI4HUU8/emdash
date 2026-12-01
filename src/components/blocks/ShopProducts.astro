@@ -1,0 +1,40 @@
+---
+import { getEmDashCollection } from "emdash";
+import type { BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+import ProductCards from "./ProductCards.astro";
+
+type ProductsBlock = Extract<PageContentBlock, { _type: "shop_products" }>;
+type Props = BlockComponentProps<ProductsBlock>;
+
+const { value } = Astro.props;
+const limit = Math.min(24, Math.max(1, Math.trunc(value.limit ?? 8)));
+const categorySlug = value.category_slug?.trim();
+const { entries: products, error, cacheHint } = await getEmDashCollection("products", {
+	status: "published",
+	limit,
+	orderBy: { created_at: "desc" },
+	where: { active: "1", ...(categorySlug ? { category_slug: categorySlug } : {}) },
+});
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+---
+
+<section id={value.anchor_id || undefined} class="section shop-products">
+	<div class="container">
+		<header class="section-header">
+			<h2 class="section-headline">{value.headline || "Shop products"}</h2>
+			{value.subheadline && <p class="section-subheadline">{value.subheadline}</p>}
+		</header>
+		{products.length > 0 ? (
+			<ProductCards {products} />
+		) : (
+			<p class="shop-products__empty">
+				No products are available yet.
+				{Astro.locals.user && (
+					<a href="/_emdash/admin/content/products/new">Add a product in the admin.</a>
+				)}
+			</p>
+		)}
+	</div>
+</section>

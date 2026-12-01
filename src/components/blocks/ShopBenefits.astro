@@ -1,0 +1,77 @@
+---
+import type { BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+
+type BenefitsBlock = Extract<PageContentBlock, { _type: "shop_benefits" }>;
+type Props = BlockComponentProps<BenefitsBlock>;
+
+const { value } = Astro.props;
+---
+
+<section id={value.anchor_id || undefined} class="section shop-benefits">
+	<div class="container">
+		{value.headline && <h2 class="section-headline shop-benefits__heading">{value.headline}</h2>}
+		<ul class="shop-benefits__grid" role="list">
+			{value.items.map((item) => (
+				<li class="shop-benefit">
+					<span class="shop-benefit__mark" aria-hidden="true">✓</span>
+					<div>
+						<h3 class="shop-benefit__title">{item.title}</h3>
+						<p class="shop-benefit__description">{item.description}</p>
+					</div>
+				</li>
+			))}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.shop-benefits__heading {
+		margin-block-end: 36px;
+	}
+
+	.shop-benefits__grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 28px;
+	}
+
+	.shop-benefit {
+		display: flex;
+		gap: 14px;
+	}
+
+	.shop-benefit__mark {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: var(--color-sunken);
+		font-size: 16px;
+	}
+
+	.shop-benefit__title {
+		font-size: 16px;
+	}
+
+	.shop-benefit__description {
+		margin-block-start: 6px;
+		color: var(--color-muted);
+		font-size: 14px;
+	}
+
+	@media (max-width: 760px) {
+		.shop-benefits__grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 520px) {
+		.shop-benefits__grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 20px;
+		}
+	}
+</style>

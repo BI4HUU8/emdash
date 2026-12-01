@@ -1,0 +1,66 @@
+---
+import { decodeSlug, getEmDashCollection, getEmDashEntry } from "emdash";
+import Base from "../../../layouts/Base.astro";
+import ProductCards from "../../../components/blocks/ProductCards.astro";
+
+export async function getStaticPaths() {
+	const { entries, error } = await getEmDashCollection("product_categories", {
+		status: "published",
+		limit: 1000,
+	});
+	if (error) throw error;
+
+	return entries.map((entry) => ({ params: { slug: entry.id } }));
+}
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const [{ entry: category, cacheHint: categoryCacheHint }, productResult] = await Promise.all([
+	getEmDashEntry("product_categories", slug),
+	getEmDashCollection("products", {
+		status: "published",
+		limit: 100,
+		cursor: Astro.url.searchParams.get("cursor") ?? undefined,
+		orderBy: { created_at: "desc" },
+		where: { active: "1", category_slug: slug },
+	}),
+]);
+if (productResult.error) throw productResult.error;
+if (!category) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) {
+	Astro.cache.set(categoryCacheHint);
+	Astro.cache.set(productResult.cacheHint);
+}
+---
+
+<Base
+	title={category.data.title}
+	pageTitle={category.data.title}
+	description={category.data.description}
+	content={{ collection: "product_categories", id: category.data.id, slug: category.id }}
+>
+	<section class="section">
+		<div class="container">
+			<a href="/shop" class="eyebrow">← All products</a>
+			<header class="section-header">
+				<h1 class="section-headline">{category.data.title}</h1>
+				{category.data.description && (
+					<p class="section-subheadline">{category.data.description}</p>
+				)}
+			</header>
+			{productResult.entries.length > 0 ? (
+				<>
+					<ProductCards products={productResult.entries} />
+					{productResult.nextCursor && (
+						<a class="shop-load-more" href={`?cursor=${encodeURIComponent(productResult.nextCursor)}`}>
+							Load more products
+						</a>
+					)}
+				</>
+			) : (
+				<p class="lead">No products in this category yet.</p>
+			)}
+		</div>
+	</section>
+</Base>

@@ -1,0 +1,35 @@
+---
+import { decodeSlug, getEmDashCollection, getEmDashEntry } from "emdash";
+import Base from "../../layouts/Base.astro";
+import ShopProductDetail from "../../components/ShopProductDetail.astro";
+import { isEnabled } from "../../utils/shop";
+
+export async function getStaticPaths() {
+	const { entries, error } = await getEmDashCollection("products", {
+		status: "published",
+		limit: 1000,
+	});
+	if (error) throw error;
+
+	return entries
+		.filter((entry) => isEnabled(entry.data.active))
+		.map((entry) => ({ params: { slug: entry.id } }));
+}
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const { entry: product, error, cacheHint } = await getEmDashEntry("products", slug);
+if (error) throw error;
+if (!product || !isEnabled(product.data.active)) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+---
+
+<Base
+	title={product.data.title}
+	pageTitle={product.data.title}
+	description={product.data.description?.slice(0, 160)}
+	content={{ collection: "products", id: product.data.id, slug: product.id }}
+>
+	<ShopProductDetail {product} />
+</Base>

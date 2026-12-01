@@ -1,0 +1,85 @@
+---
+import { getEmDashCollection, getEmDashEntry, getSeoMeta } from "emdash";
+import Base from "../../layouts/Base.astro";
+import PageView from "../../components/PageView.astro";
+import ProductCards from "../../components/blocks/ProductCards.astro";
+import { heroSeoDefaults } from "../../utils/page";
+
+const { entry: shopPage, error: pageError, cacheHint: pageCacheHint } = await getEmDashEntry(
+	"pages",
+	"shop",
+);
+if (pageError) throw pageError;
+
+const catalogResult = shopPage
+	? null
+	: await getEmDashCollection("products", {
+			status: "published",
+			limit: 100,
+			cursor: Astro.url.searchParams.get("cursor") ?? undefined,
+			orderBy: { created_at: "desc" },
+			where: { active: "1" },
+		});
+if (catalogResult?.error) throw catalogResult.error;
+
+if (Astro.cache?.enabled) {
+	if (shopPage) Astro.cache.set(pageCacheHint);
+	else if (catalogResult) Astro.cache.set(catalogResult.cacheHint);
+}
+
+const seo = shopPage
+	? getSeoMeta(shopPage, {
+			siteUrl: Astro.url.origin,
+			path: "/shop",
+			...heroSeoDefaults(shopPage.data.content, Astro.url.origin),
+		})
+	: null;
+---
+
+<Base
+	title={seo?.title ?? "Shop"}
+	pageTitle={shopPage?.data.title ?? "Shop"}
+	description={seo?.description ?? "Browse products from our shop."}
+	image={seo?.ogImage}
+	canonical={seo?.canonical}
+	robots={seo?.robots}
+	content={
+		shopPage
+			? { collection: "pages", id: shopPage.data.id, slug: shopPage.id }
+			: undefined
+	}
+>
+	{
+		shopPage ? (
+			<PageView page={shopPage} />
+		) : (
+			<section class="section">
+				<div class="container">
+					<header class="section-header">
+						<h1 class="section-headline">Shop</h1>
+					</header>
+					{catalogResult && catalogResult.entries.length > 0 ? (
+						<>
+							<ProductCards products={catalogResult.entries} />
+							{catalogResult.nextCursor && (
+								<a
+									class="shop-load-more"
+									href={`?cursor=${encodeURIComponent(catalogResult.nextCursor)}`}
+								>
+									Load more products
+								</a>
+							)}
+						</>
+					) : (
+						<p class="lead">
+							No products are available yet.
+							{Astro.locals.user && (
+								<a href="/_emdash/admin/content/products/new">Add a product in the admin.</a>
+							)}
+						</p>
+					)}
+				</div>
+			</section>
+		)
+	}
+</Base>
